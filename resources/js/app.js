@@ -17,6 +17,44 @@ const refreshCsrfCookie = async () => {
     }
 };
 
+const showToast = (message) => {
+    const region = document.querySelector('#toast-region');
+
+    if (!region) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-success';
+    toast.setAttribute('role', 'status');
+
+    const mark = document.createElement('span');
+    mark.className = 'toast-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '✓';
+
+    const content = document.createElement('div');
+    content.className = 'toast-content';
+    const title = document.createElement('strong');
+    title.textContent = 'All set';
+    const detail = document.createElement('span');
+    detail.textContent = message;
+    content.append(title, detail);
+
+    const dismiss = document.createElement('button');
+    dismiss.className = 'toast-dismiss';
+    dismiss.type = 'button';
+    dismiss.setAttribute('aria-label', 'Dismiss notification');
+    dismiss.textContent = '×';
+
+    toast.append(mark, content, dismiss);
+    region.replaceChildren(toast);
+
+    const timeout = window.setTimeout(() => toast.remove(), 5000);
+    dismiss.addEventListener('click', () => {
+        window.clearTimeout(timeout);
+        toast.remove();
+    });
+};
+
 const initializeLogin = () => {
     const form = document.querySelector('#login-form');
 
@@ -103,12 +141,14 @@ const createEquipmentCard = (equipment, isAdmin, onDelete) => {
         const edit = document.createElement('a');
         edit.className = 'button button-secondary';
         edit.href = `/equipments/${encodeURIComponent(equipment.id)}/edit`;
-        edit.textContent = `Edit ${equipment.name}`;
+        edit.textContent = 'Edit';
+        edit.setAttribute('aria-label', `Edit ${equipment.name}`);
 
         const remove = document.createElement('button');
         remove.className = 'button button-danger';
         remove.type = 'button';
-        remove.textContent = `Delete ${equipment.name}`;
+        remove.textContent = 'Delete';
+        remove.setAttribute('aria-label', `Delete ${equipment.name}`);
         remove.addEventListener('click', () => onDelete(equipment, item, remove));
 
         actions.append(edit, remove);
@@ -126,20 +166,33 @@ const initializeEquipmentList = () => {
     const loading = document.querySelector('#list-loading');
     const empty = document.querySelector('#list-empty');
     const error = document.querySelector('#list-error');
-    const success = document.querySelector('#list-success');
     const retry = document.querySelector('#retry-button');
     const isAdmin = list.dataset.role === 'admin';
+    const deleteDialog = document.querySelector('#delete-dialog');
+    const deleteName = document.querySelector('#delete-equipment-name');
+    const deleteError = document.querySelector('#delete-dialog-error');
+    const confirmDelete = document.querySelector('#delete-confirm');
+    const cancelDelete = document.querySelector('#delete-cancel');
+    let pendingDelete = null;
 
-    const removeEquipment = async (equipment, item, button) => {
-        if (!window.confirm(`Delete “${equipment.name}”? This action cannot be undone.`)) return;
+    const savedMessage = window.sessionStorage.getItem('equipment-success-toast');
+    if (savedMessage) {
+        window.sessionStorage.removeItem('equipment-success-toast');
+        showToast(savedMessage);
+    }
 
-        button.disabled = true;
-        error.hidden = true;
-        success.hidden = true;
+    const removeEquipment = async () => {
+        if (!pendingDelete || confirmDelete.disabled) return;
+
+        const target = pendingDelete;
+        confirmDelete.disabled = true;
+        cancelDelete.disabled = true;
+        target.button.disabled = true;
+        deleteError.hidden = true;
 
         try {
             await refreshCsrfCookie();
-            const response = await fetch(`/api/equipments/${encodeURIComponent(equipment.id)}`, {
+            const response = await fetch(`/api/equipments/${encodeURIComponent(target.equipment.id)}`, {
                 method: 'DELETE',
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'X-XSRF-TOKEN': csrfToken() },
@@ -150,25 +203,41 @@ const initializeEquipmentList = () => {
                 throw new Error(result.message || 'The equipment could not be deleted. Please retry.');
             }
 
-            item.remove();
-            success.textContent = `${equipment.name} was deleted.`;
-            success.hidden = false;
+            target.item.remove();
+            pendingDelete = null;
+            deleteDialog.close();
+            showToast(`${target.equipment.name} was deleted.`);
             if (list.children.length === 0) {
                 list.hidden = true;
                 empty.hidden = false;
             }
-        } catch (deleteError) {
-            error.textContent = deleteError.message || 'A network error occurred. Please retry.';
-            error.hidden = false;
-            button.disabled = false;
+        } catch (requestError) {
+            deleteError.textContent = requestError.message || 'A network error occurred. Please retry.';
+            deleteError.hidden = false;
+            confirmDelete.disabled = false;
+            cancelDelete.disabled = false;
+            target.button.disabled = false;
         }
     };
+
+    confirmDelete.addEventListener('click', removeEquipment);
+    cancelDelete.addEventListener('click', () => deleteDialog.close());
+    deleteDialog.addEventListener('cancel', (event) => {
+        if (confirmDelete.disabled) event.preventDefault();
+    });
+    deleteDialog.addEventListener('close', () => {
+        pendingDelete = null;
+        confirmDelete.disabled = false;
+        cancelDelete.disabled = false;
+    });
+    deleteDialog.addEventListener('click', (event) => {
+        if (event.target === deleteDialog && !confirmDelete.disabled) deleteDialog.close();
+    });
 
     const load = async () => {
         loading.hidden = false;
         empty.hidden = true;
         error.hidden = true;
-        success.hidden = true;
         retry.hidden = true;
         list.hidden = true;
         list.replaceChildren();
@@ -194,7 +263,7 @@ const initializeEquipmentList = () => {
                 return;
             }
 
-            equipments.forEach((equipment) => list.append(createEquipmentCard(equipment, isAdmin, removeEquipment)));
+            equipments.forEach((equipment) => list.append(createEquipmentCard(equipment, isAdmin, requestDelete)));
             list.hidden = false;
         } catch (loadError) {
             loading.hidden = true;
@@ -202,6 +271,15 @@ const initializeEquipmentList = () => {
             error.hidden = false;
             retry.hidden = false;
         }
+    };
+
+    const requestDelete = (equipment, item, button) => {
+        pendingDelete = { equipment, item, button };
+        deleteName.textContent = equipment.name;
+        deleteError.hidden = true;
+        deleteError.textContent = '';
+        deleteDialog.showModal();
+        cancelDelete.focus();
     };
 
     retry.addEventListener('click', load);
@@ -291,15 +369,12 @@ const initializeEquipmentForm = () => {
             }
 
             succeeded = true;
-            feedback.textContent = result.message || 'Equipment saved successfully.';
-            feedback.className = 'feedback feedback-success';
-            feedback.hidden = false;
-            const backLink = document.createElement('a');
-            backLink.className = 'button button-secondary';
-            backLink.href = '/equipments';
-            backLink.textContent = 'Return to equipment';
-            feedback.after(backLink);
-            submit.textContent = 'Saved';
+            const successMessage = equipmentId
+                ? 'Equipment changes saved successfully.'
+                : 'Equipment added successfully.';
+
+            window.sessionStorage.setItem('equipment-success-toast', successMessage);
+            window.location.assign('/equipments');
         } catch (requestError) {
             feedback.textContent = requestError.message || 'A network error occurred. Please try again.';
             feedback.className = 'feedback';

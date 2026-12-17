@@ -25,8 +25,23 @@
 
         <p id="list-loading" class="state-message" role="status">Loading equipment…</p>
         <div id="list-error" class="state-message state-error" role="alert" hidden></div>
-        <p id="list-success" class="state-message state-success" role="status" aria-live="polite" hidden></p>
         <p id="list-empty" class="state-message" hidden>No equipment has been added yet.</p>
         <ul id="equipment-list" class="equipment-list" data-role="{{ $user->role }}" aria-live="polite" hidden></ul>
     </section>
+
+    <dialog id="delete-dialog" class="delete-dialog" aria-labelledby="delete-dialog-title"
+            aria-describedby="delete-dialog-description">
+        <div class="delete-dialog-content">
+            <p class="eyebrow">CONFIRM ACTION</p>
+            <h2 id="delete-dialog-title">Delete this equipment?</h2>
+            <p id="delete-dialog-description" class="muted">
+                <strong id="delete-equipment-name"></strong> will be permanently removed from the catalog.
+            </p>
+            <p id="delete-dialog-error" class="dialog-error" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button id="delete-cancel" class="button button-secondary" type="button">Cancel</button>
+                <button id="delete-confirm" class="button button-danger-solid" type="button">Delete equipment</button>
+            </div>
+        </div>
+    </dialog>
 </x-layouts.app>

@@ -242,6 +242,9 @@ class EquipmentCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Loading equipment')
             ->assertDontSee('EQ-ONLY-IN-API')
+            ->assertSee('id="toast-region"', false)
+            ->assertSee('id="delete-dialog"', false)
+            ->assertSee('id="delete-confirm"', false)
             ->assertSee('data-page="equipment-list"', false);
     }
 

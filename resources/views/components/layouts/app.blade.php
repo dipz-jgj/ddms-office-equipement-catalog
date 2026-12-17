@@ -13,5 +13,6 @@
     <main class="page-container">
         {{ $slot }}
     </main>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
