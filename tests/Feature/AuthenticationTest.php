@@ -56,7 +56,7 @@ class AuthenticationTest extends TestCase
         $this->assertTrue($accessCookie->isSecure());
         $this->assertTrue($refreshCookie->isSecure());
         $this->assertSame('lax', $accessCookie->getSameSite());
-        $this->assertSame('/api', $accessCookie->getPath());
+        $this->assertSame('/', $accessCookie->getPath());
         $this->assertSame('/api/auth', $refreshCookie->getPath());
         $this->assertDatabaseCount('refresh_token_sessions', 1);
         $this->assertSame(64, strlen(RefreshTokenSession::query()->firstOrFail()->token_hash));

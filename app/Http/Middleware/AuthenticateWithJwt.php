@@ -19,13 +19,13 @@ class AuthenticateWithJwt
         $token = $request->bearerToken() ?: $request->cookie(config('jwt.cookies.access_name'));
 
         if (! is_string($token) || $token === '') {
-            return $this->unauthenticated();
+            return $this->unauthenticated($request);
         }
 
         try {
             $claims = $this->tokens->decode($token, JwtTokenService::ACCESS);
         } catch (InvalidJwtToken) {
-            return $this->unauthenticated();
+            return $this->unauthenticated($request);
         }
 
         $sessionIsActive = RefreshTokenSession::query()
@@ -38,7 +38,7 @@ class AuthenticateWithJwt
         $user = $sessionIsActive ? User::query()->find((int) $claims->sub) : null;
 
         if (! $user) {
-            return $this->unauthenticated();
+            return $this->unauthenticated($request);
         }
 
         $request->setUserResolver(static fn (): User => $user);
@@ -46,8 +46,12 @@ class AuthenticateWithJwt
         return $next($request);
     }
 
-    private function unauthenticated(): Response
+    private function unauthenticated(Request $request): Response
     {
-        return response()->json(['message' => 'Unauthenticated.'], 401);
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        }
+
+        return redirect()->route('login');
     }
 }

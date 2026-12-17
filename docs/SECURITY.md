@@ -29,7 +29,7 @@ For a same-origin Blade application:
 - Prefer Secure, HttpOnly cookies for access and refresh tokens.
 - Set `Secure` in HTTPS environments.
 - Set `SameSite=Lax` (or stricter where compatible).
-- Access and refresh cookies are HttpOnly, Secure on HTTPS/production, and SameSite=Lax. The access cookie uses `/api`; the refresh cookie uses `/api/auth`.
+- Access and refresh cookies are HttpOnly, Secure on HTTPS/production, and SameSite=Lax. The access cookie uses `/` so the authenticated Blade page can receive it; the refresh cookie uses `/api/auth`.
 - JavaScript must not read token values.
 - Use CSRF protection for cookie-authenticated state-changing requests. JWT in a cookie is still automatically sent by the browser and therefore requires CSRF defenses.
 - Auth endpoints run through Laravel's `web` middleware; obtain the JavaScript-readable `XSRF-TOKEN` cookie from `GET /api/auth/csrf-cookie` and send it as `X-XSRF-TOKEN` on POST requests.

@@ -65,7 +65,7 @@ class AuthController extends Controller
         }
 
         return response()->json(['message' => 'Logged out.'])
-            ->withCookie($this->forgetTokenCookie(config('jwt.cookies.access_name'), '/api', $request))
+            ->withCookie($this->forgetTokenCookie(config('jwt.cookies.access_name'), '/', $request))
             ->withCookie($this->forgetTokenCookie(config('jwt.cookies.refresh_name'), '/api/auth', $request));
     }
 
@@ -86,7 +86,7 @@ class AuthController extends Controller
                 config('jwt.cookies.access_name'),
                 $tokens['access_token'],
                 (int) config('jwt.access_ttl'),
-                '/api',
+                '/',
                 $request,
             ))
             ->withCookie($this->tokenCookie(
@@ -101,7 +101,7 @@ class AuthController extends Controller
     private function unauthenticated(Request $request): JsonResponse
     {
         return response()->json(['message' => 'Unauthenticated.'], 401)
-            ->withCookie($this->forgetTokenCookie(config('jwt.cookies.access_name'), '/api', $request))
+            ->withCookie($this->forgetTokenCookie(config('jwt.cookies.access_name'), '/', $request))
             ->withCookie($this->forgetTokenCookie(config('jwt.cookies.refresh_name'), '/api/auth', $request));
     }
 

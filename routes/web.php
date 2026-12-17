@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/equipments');
+Route::view('/login', 'auth.login')->name('login');
+Route::get('/equipments', function (Request $request) {
+    return view('equipments.index', ['user' => $request->user()]);
+})->middleware('jwt.auth')->name('equipments.index');
 
 Route::prefix('api/auth')->name('api.auth.')->group(function () {
     Route::get('/csrf-cookie', [AuthController::class, 'csrfCookie'])->name('csrf-cookie');

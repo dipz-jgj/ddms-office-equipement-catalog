@@ -71,6 +71,9 @@ class EquipmentCrudTest extends TestCase
         $this->withToken($token)->postJson('/api/equipments', $payload)->assertForbidden();
         $this->withToken($token)->putJson('/api/equipments/'.$equipment->id, $payload)->assertForbidden();
         $this->withToken($token)->deleteJson('/api/equipments/'.$equipment->id)->assertForbidden();
+        $this->withToken($token)->getJson('/api/equipments')
+            ->assertOk()
+            ->assertJsonPath('data.0.code', 'EQ-VIEW');
 
         $this->assertDatabaseCount('equipments', 1);
         $this->assertDatabaseHas('equipments', [
@@ -154,6 +157,28 @@ class EquipmentCrudTest extends TestCase
         $this->get('/api/equipments')
             ->assertUnauthorized()
             ->assertHeader('content-type', 'application/json');
+    }
+
+    public function test_blade_list_page_is_authenticated_and_starts_in_loading_state_without_server_rendered_rows(): void
+    {
+        $viewer = User::factory()->create(['role' => 'viewer']);
+        $category = $this->category();
+        $this->equipment($category, 'EQ-ONLY-IN-API');
+        $token = $this->accessToken($viewer);
+
+        $this->get('/equipments')->assertRedirect('/login');
+
+        $this->withCookie(config('jwt.cookies.access_name'), $token)
+            ->get('/equipments')
+            ->assertOk()
+            ->assertSee('Loading equipment')
+            ->assertDontSee('EQ-ONLY-IN-API')
+            ->assertSee('data-page="equipment-list"', false);
+    }
+
+    public function test_root_redirects_to_the_authenticated_catalog_page(): void
+    {
+        $this->get('/')->assertRedirect('/equipments');
     }
 
     private function category(): Category

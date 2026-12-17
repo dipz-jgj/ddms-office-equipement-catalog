@@ -9,6 +9,7 @@
 ## 2. Pages
 - Login page.
 - Authenticated equipment list page.
+- The current browser routes are `/login` and authenticated `/equipments`; the list page fetches `/api/equipments` using same-origin cookies.
 - Create equipment form.
 - Edit equipment form.
 - No separate equipment detail page.
