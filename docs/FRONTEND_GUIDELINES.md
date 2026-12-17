@@ -10,6 +10,7 @@
 - Login page.
 - Authenticated equipment list page.
 - The current browser routes are `/login` and authenticated `/equipments`; the list page fetches `/api/equipments` using same-origin cookies.
+- Admin create/edit forms are available at `/equipments/create` and `/equipments/{equipment}/edit`; mutations use the authenticated JSON API.
 - Create equipment form.
 - Edit equipment form.
 - No separate equipment detail page.

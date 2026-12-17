@@ -45,17 +45,26 @@ h2 { margin-bottom: 6px; font-size: 1.18rem; }
 .status-inactive { color: #62521b; background: #fff3cc; }
 .state-message { padding: 26px 12px; color: #596980; text-align: center; }
 .state-error, .feedback { color: #a42b2b; }
+.state-success, .feedback-success { color: #17613b; }
 .auth-card { width: min(100%, 440px); margin: 8vh auto 0; padding: 36px; }
+.form-panel { width: min(100%, 680px); margin: 0 auto; border: 1px solid #dfe6f0; border-radius: 20px; padding: 30px; background: #fff; box-shadow: 0 16px 40px rgb(27 48 80 / 7%); }
+.back-link { display: inline-block; margin-bottom: 26px; color: #2459c4; font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
 .auth-card h1 { font-size: 2.2rem; }
 .form-stack { display: grid; gap: 10px; margin-top: 26px; }
 .form-stack label { margin-top: 8px; font-size: .9rem; font-weight: 600; }
-.form-stack input { width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #fff; }
+.form-stack input, .form-stack select { width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #fff; }
+.field-error { margin: -4px 0 0; color: #a42b2b; font-size: .88rem; }
 .button { min-height: 42px; border: 1px solid transparent; border-radius: 10px; padding: 9px 15px; cursor: pointer; font-weight: 600; }
 .button:disabled { cursor: wait; opacity: .65; }
 .button-primary { color: #fff; background: #2459c4; }
 .button-primary:hover { background: #1948a5; }
 .button-secondary { border-color: #d2dbe8; color: #25344c; background: #fff; }
 .button-secondary:hover { background: #f3f6fb; }
+.button-danger { border-color: #efc7c7; color: #922b2b; background: #fff; }
+.button-danger:hover { background: #fff2f2; }
+.equipment-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.equipment-actions .button { min-height: 38px; padding: 7px 11px; font-size: .87rem; text-decoration: none; }
 .form-stack .button { margin-top: 8px; }
 .feedback { margin: 4px 0 0; }
 [hidden] { display: none !important; }
@@ -68,4 +77,5 @@ h2 { margin-bottom: 6px; font-size: 1.18rem; }
     .catalog-panel { padding: 20px 14px; }
     .equipment-list { grid-template-columns: 1fr; }
     .auth-card { margin-top: 4vh; padding: 26px 20px; }
+    .form-panel { padding: 24px 18px; }
 }

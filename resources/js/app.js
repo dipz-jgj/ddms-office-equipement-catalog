@@ -63,7 +63,7 @@ const initializeLogin = () => {
     });
 };
 
-const createEquipmentCard = (equipment) => {
+const createEquipmentCard = (equipment, isAdmin, onDelete) => {
     const item = document.createElement('li');
     item.className = 'equipment-card';
 
@@ -81,12 +81,34 @@ const createEquipmentCard = (equipment) => {
         const description = document.createElement('dd');
         term.textContent = label;
         description.textContent = value;
-        if (label === 'Status') description.className = `status status-${value}`;
+        if (label === 'Status') {
+            description.className = value === 'active' ? 'status status-active' : 'status status-inactive';
+        }
         group.append(term, description);
         details.append(group);
     });
 
     item.append(details);
+
+    if (isAdmin) {
+        const actions = document.createElement('div');
+        actions.className = 'equipment-actions';
+        actions.setAttribute('aria-label', `Actions for ${equipment.name}`);
+
+        const edit = document.createElement('a');
+        edit.className = 'button button-secondary';
+        edit.href = `/equipments/${encodeURIComponent(equipment.id)}/edit`;
+        edit.textContent = `Edit ${equipment.name}`;
+
+        const remove = document.createElement('button');
+        remove.className = 'button button-danger';
+        remove.type = 'button';
+        remove.textContent = `Delete ${equipment.name}`;
+        remove.addEventListener('click', () => onDelete(equipment, item, remove));
+
+        actions.append(edit, remove);
+        item.append(actions);
+    }
 
     return item;
 };
@@ -99,12 +121,49 @@ const initializeEquipmentList = () => {
     const loading = document.querySelector('#list-loading');
     const empty = document.querySelector('#list-empty');
     const error = document.querySelector('#list-error');
+    const success = document.querySelector('#list-success');
     const retry = document.querySelector('#retry-button');
+    const isAdmin = list.dataset.role === 'admin';
+
+    const removeEquipment = async (equipment, item, button) => {
+        if (!window.confirm(`Delete “${equipment.name}”? This action cannot be undone.`)) return;
+
+        button.disabled = true;
+        error.hidden = true;
+        success.hidden = true;
+
+        try {
+            await refreshCsrfCookie();
+            const response = await fetch(`/api/equipments/${encodeURIComponent(equipment.id)}`, {
+                method: 'DELETE',
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'X-XSRF-TOKEN': csrfToken() },
+            });
+
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({}));
+                throw new Error(result.message || 'The equipment could not be deleted. Please retry.');
+            }
+
+            item.remove();
+            success.textContent = `${equipment.name} was deleted.`;
+            success.hidden = false;
+            if (list.children.length === 0) {
+                list.hidden = true;
+                empty.hidden = false;
+            }
+        } catch (deleteError) {
+            error.textContent = deleteError.message || 'A network error occurred. Please retry.';
+            error.hidden = false;
+            button.disabled = false;
+        }
+    };
 
     const load = async () => {
         loading.hidden = false;
         empty.hidden = true;
         error.hidden = true;
+        success.hidden = true;
         retry.hidden = true;
         list.hidden = true;
         list.replaceChildren();
@@ -130,7 +189,7 @@ const initializeEquipmentList = () => {
                 return;
             }
 
-            equipments.forEach((equipment) => list.append(createEquipmentCard(equipment)));
+            equipments.forEach((equipment) => list.append(createEquipmentCard(equipment, isAdmin, removeEquipment)));
             list.hidden = false;
         } catch (loadError) {
             loading.hidden = true;
@@ -160,5 +219,95 @@ const initializeEquipmentList = () => {
     load();
 };
 
+const initializeEquipmentForm = () => {
+    const form = document.querySelector('#equipment-form');
+
+    if (!form) return;
+
+    const feedback = document.querySelector('#form-feedback');
+    const submit = document.querySelector('#form-submit');
+    const fieldNames = ['code', 'name', 'category_id', 'status'];
+    let succeeded = false;
+
+    const clearFieldErrors = () => {
+        fieldNames.forEach((name) => {
+            const error = document.querySelector(`#${name}-error`);
+            error.textContent = '';
+            error.hidden = true;
+            form.elements[name].removeAttribute('aria-invalid');
+        });
+    };
+
+    form.addEventListener('input', clearFieldErrors);
+    form.addEventListener('change', clearFieldErrors);
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearFieldErrors();
+        feedback.hidden = true;
+        submit.disabled = true;
+        submit.textContent = 'Saving…';
+
+        const equipmentId = form.dataset.equipmentId;
+        const method = equipmentId ? 'PUT' : 'POST';
+        const url = equipmentId ? `/api/equipments/${encodeURIComponent(equipmentId)}` : '/api/equipments';
+
+        try {
+            await refreshCsrfCookie();
+            const response = await fetch(url, {
+                method,
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-XSRF-TOKEN': csrfToken(),
+                },
+                body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+            });
+            const result = response.status === 204 ? {} : await response.json().catch(() => ({}));
+
+            if (response.status === 422 && result.errors) {
+                Object.entries(result.errors).forEach(([name, messages]) => {
+                    const fieldError = document.querySelector(`#${name}-error`);
+                    const field = form.elements[name];
+                    if (fieldError && field) {
+                        fieldError.textContent = messages.join(' ');
+                        fieldError.hidden = false;
+                        field.setAttribute('aria-invalid', 'true');
+                    }
+                });
+                feedback.textContent = result.message || 'Please correct the highlighted fields.';
+                feedback.className = 'feedback';
+                feedback.hidden = false;
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || 'The equipment could not be saved. Please try again.');
+            }
+
+            succeeded = true;
+            feedback.textContent = result.message || 'Equipment saved successfully.';
+            feedback.className = 'feedback feedback-success';
+            feedback.hidden = false;
+            const backLink = document.createElement('a');
+            backLink.className = 'button button-secondary';
+            backLink.href = '/equipments';
+            backLink.textContent = 'Return to equipment';
+            feedback.after(backLink);
+            submit.textContent = 'Saved';
+        } catch (requestError) {
+            feedback.textContent = requestError.message || 'A network error occurred. Please try again.';
+            feedback.className = 'feedback';
+            feedback.hidden = false;
+        } finally {
+            if (!succeeded) {
+                submit.disabled = false;
+                submit.textContent = equipmentId ? 'Save changes' : 'Create equipment';
+            }
+        }
+    });
+};
+
 initializeLogin();
 initializeEquipmentList();
+initializeEquipmentForm();
