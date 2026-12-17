@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['code', 'name', 'category_id', 'status'])]
 class Equipment extends Model
 {
+    protected $table = 'equipments';
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

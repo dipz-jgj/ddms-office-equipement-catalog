@@ -72,6 +72,8 @@ Suggested response:
 
 Pagination is recommended. If implemented, the frontend must support next/previous pages. Do not add search or filters.
 
+The current endpoint returns the complete list without pagination, with eager-loaded category data in the `data` envelope. Create, update, and delete are exposed as authenticated JSON routes; all writes require the Admin role and CSRF protection for cookie-authenticated browser requests.
+
 If CRUD writes are exposed through JSON API, use:
 - `POST /api/equipments` — Admin only; 201 on success.
 - `PUT /api/equipments/{equipment}` — Admin only; 200 on success.

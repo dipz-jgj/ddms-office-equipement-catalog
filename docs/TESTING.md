@@ -28,6 +28,11 @@ These three tests are explicitly required and must be implemented and executed:
 - Assert the original code remains and other field changes are saved.
 
 ## 3. Additional automated coverage
+- Admin can create, list, update, and delete equipment through the JSON routes.
+- Viewer write attempts return 403 for create, update, and delete and leave records unchanged.
+- Duplicate equipment code is rejected on create and update; updating with the current code succeeds.
+- Equipment code comparison is case-sensitive and input code/name are trimmed.
+- Equipment API response includes the category relationship; unauthenticated list access returns JSON 401.
 - Admin can create equipment.
 - Admin can list/read equipment.
 - Admin can update equipment.
