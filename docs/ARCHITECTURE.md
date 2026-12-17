@@ -33,6 +33,7 @@ Avoid duplicating business rules between web and API controllers. Prefer a share
 ## 4. Route design
 - Browser routes serve login and Blade pages.
 - JSON routes use an `/api` prefix and return JSON for all outcomes.
+- Cookie-authenticated API routes must also run Laravel's `web` middleware so cookies are decrypted and CSRF is checked on state-changing requests.
 - Equipment list page must fetch list data through an HTTP request to the JSON API; it must not render the equipment collection directly from a server-side query.
 - All catalog/API routes require authentication.
 - Write routes require Admin role.
@@ -65,5 +66,6 @@ Avoid duplicating business rules between web and API controllers. Prefer a share
 ## 8. Dependency policy
 - Inspect Laravel/PHP compatibility before choosing packages.
 - Use a maintained JWT library compatible with the installed versions; document package choice and why.
+- Use `firebase/php-jwt` as a focused JWT codec; keep token lifecycle, session tracking, and authorization in the application so refresh rotation follows `SECURITY.md`.
 - Do not install packages or upgrade framework dependencies without user approval.
 - Prefer framework-provided cache, rate limiter, validation, hashing, and testing features.

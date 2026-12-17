@@ -3,6 +3,8 @@
 ## 1. Authentication design
 Use JWT access and refresh tokens. First inspect the Laravel/PHP versions and select a maintained JWT package compatible with them. Do not assume a package/API version.
 
+Implementation uses `firebase/php-jwt` for signing and verification. The app pins verification to HS256, validates issuer/audience/type and expiration, and derives separate access/refresh signing keys from `JWT_SECRET` or (when blank) `APP_KEY`. Keep either root key secret; rotating it invalidates all outstanding tokens.
+
 Suggested policy:
 - Access JWT lifetime: 15 minutes.
 - Refresh JWT lifetime: 7 days.
@@ -16,7 +18,7 @@ A JWT refresh token is not automatically safe merely because it is signed. Imple
 2. Persist only a hash of the refresh token (or a securely keyed hash of its `jti`) and its metadata in `refresh_token_sessions`.
 3. On refresh, verify signature, algorithm, issuer, expiry, token type, user status, session state, and stored hash.
 4. In a transaction, revoke the old refresh session and create the replacement session. Issue a new access token and refresh token.
-5. Reject replay of a rotated/revoked refresh token. Consider revoking the token family/session on detected reuse.
+5. Reject replay of a rotated/revoked refresh token and revoke the replacement chain reachable from that session.
 6. On logout, revoke the active refresh session and clear cookies.
 7. Expired sessions may be pruned by a scheduled cleanup command if needed.
 
@@ -27,9 +29,10 @@ For a same-origin Blade application:
 - Prefer Secure, HttpOnly cookies for access and refresh tokens.
 - Set `Secure` in HTTPS environments.
 - Set `SameSite=Lax` (or stricter where compatible).
-- Use narrow cookie paths where practical; refresh cookie should be sent only to refresh/logout paths if the routing design supports it.
+- Access and refresh cookies are HttpOnly, Secure on HTTPS/production, and SameSite=Lax. The access cookie uses `/api`; the refresh cookie uses `/api/auth`.
 - JavaScript must not read token values.
 - Use CSRF protection for cookie-authenticated state-changing requests. JWT in a cookie is still automatically sent by the browser and therefore requires CSRF defenses.
+- Auth endpoints run through Laravel's `web` middleware; obtain the JavaScript-readable `XSRF-TOKEN` cookie from `GET /api/auth/csrf-cookie` and send it as `X-XSRF-TOKEN` on POST requests.
 - Avoid localStorage/sessionStorage for long-lived tokens.
 - Clear cookies on logout and failed refresh.
 
@@ -51,6 +54,8 @@ Suggested starting limits (tune after testing):
 - Read API: 60 requests per minute per authenticated user (adjust to actual usage).
 - Write API: 30 requests per minute per authenticated user.
 Return HTTP 429 and a safe message. Avoid permanent account lockout that attackers can exploit for denial of service. Do not rely on IP-only limits for login.
+
+The limiter store is selected with `CACHE_LIMITER` and defaults to `redis`. For local development without Redis, set `CACHE_LIMITER=file`.
 
 ## 6. Input validation and sanitization
 - Use Form Request classes.

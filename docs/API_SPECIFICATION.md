@@ -27,6 +27,7 @@ Suggested error envelope:
 
 ## 2. Authentication endpoints
 Exact paths can follow Laravel conventions, but document the final paths:
+- `GET /api/auth/csrf-cookie` — starts/uses the browser CSRF session and sets `XSRF-TOKEN`.
 - `POST /api/auth/login`
 - `POST /api/auth/refresh`
 - `POST /api/auth/logout`
@@ -36,6 +37,8 @@ Login accepts email and password. Do not expose whether an email exists in a way
 Refresh rotates the refresh token. Reuse of an already-rotated/revoked refresh token must be rejected and handled according to the session-revocation policy.
 
 Logout revokes the current refresh session and clears cookies.
+
+Browser access and refresh JWTs are returned only as HttpOnly cookies. The JSON login response includes the user's id, name, and current role. Refresh and logout require the Laravel CSRF header. Refresh rotates the refresh JWT and the linked access JWT; replaying a rotated token returns 401 and revokes its replacement chain.
 
 ## 3. Equipment endpoints
 Minimum required endpoint:

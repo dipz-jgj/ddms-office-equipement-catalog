@@ -46,6 +46,12 @@ These three tests are explicitly required and must be implemented and executed:
 - Category seeder is repeatable and does not duplicate categories.
 - Database unique constraint protects against duplicate code.
 - API response shape and category relationship are correct.
+- Login sets scoped HttpOnly cookies and persists only refresh-token hashes.
+- Refresh rotation replaces the prior session; replay revokes the replacement chain.
+- Logout revokes the active session and clears cookies.
+- Access-token expiry and access/refresh token-type separation are enforced.
+- API authentication returns JSON 401; role middleware uses the current database role.
+- Authentication rate limits return 429; CSRF cookie is available for same-origin requests.
 
 ## 4. Manual test checklist
 - [ ] Login as Admin.

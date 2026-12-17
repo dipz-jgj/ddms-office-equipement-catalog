@@ -17,6 +17,9 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    // Use a dedicated store for rate limits; set CACHE_LIMITER=file locally without Redis.
+    'limiter' => env('CACHE_LIMITER', 'redis'),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores
