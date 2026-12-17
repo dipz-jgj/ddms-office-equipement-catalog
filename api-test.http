@@ -1,0 +1,70 @@
+@baseUrl = http://office-equipment-catalog.test
+
+### Ambil cookie CSRF terlebih dahulu
+# @name csrfCookie
+GET {{baseUrl}}/api/auth/csrf-cookie
+Accept: application/json
+
+### Login sebagai admin
+# @prompt xsrfToken URL-decode nilai XSRF-TOKEN dari Set-Cookie pada respons csrfCookie di REST Client
+# @prompt email Email akun admin
+# @prompt password Password akun admin
+# @name login
+POST {{baseUrl}}/api/auth/login
+Accept: application/json
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### GET: daftar equipment
+GET {{baseUrl}}/api/equipments
+Accept: application/json
+
+### POST: tambah equipment
+# @prompt xsrfToken URL-decode nilai XSRF-TOKEN dari sesi REST Client saat ini
+# @prompt categoryId ID kategori yang sudah ada
+# @name createEquipment
+POST {{baseUrl}}/api/equipments
+Accept: application/json
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "code": "EQ-API-9001",
+  "name": "Equipment dari REST Client",
+  "category_id": {{categoryId}},
+  "status": true
+}
+
+### ID equipment dari respons POST di atas
+@equipmentId = {{createEquipment.response.body.$.data.id}}
+
+### PUT: ubah equipment
+# @prompt xsrfToken URL-decode nilai XSRF-TOKEN dari sesi REST Client saat ini
+PUT {{baseUrl}}/api/equipments/{{equipmentId}}
+Accept: application/json
+Content-Type: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+{
+  "code": "EQ-API-9001",
+  "name": "Equipment yang sudah diubah",
+  "category_id": {{categoryId}},
+  "status": false
+}
+
+### DELETE: hapus equipment
+# @prompt xsrfToken URL-decode nilai XSRF-TOKEN dari sesi REST Client saat ini
+DELETE {{baseUrl}}/api/equipments/{{equipmentId}}
+Accept: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
+
+### Logout (jalankan setelah request lain)
+# @prompt xsrfToken URL-decode nilai XSRF-TOKEN dari sesi REST Client saat ini
+POST {{baseUrl}}/api/auth/logout
+Accept: application/json
+X-XSRF-TOKEN: {{xsrfToken}}
