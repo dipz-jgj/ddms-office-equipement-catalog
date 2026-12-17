@@ -27,7 +27,7 @@ UI states:
 - Network/server/API failure with retry.
 - Pagination controls if API pagination is implemented.
 
-Display code, name, category, and status. Admin sees action controls; Viewer does not. Backend authorization remains mandatory regardless of UI.
+Display code, name, category, and status. Show a clear “Not specified” label when status is null. Admin sees action controls; Viewer does not. Backend authorization remains mandatory regardless of UI.
 
 ## 4. Forms
 - Clearly label required fields.
@@ -44,7 +44,7 @@ Display code, name, category, and status. Admin sees action controls; Viewer doe
 - On narrow screens, avoid forcing a wide table; use a responsive table or stacked card/list presentation.
 - Ensure readable contrast, adequate touch targets, semantic headings, labels, and button text.
 - Provide visible focus indicators.
-- Use status text as well as color so active/inactive is not communicated by color alone.
+- Use status text as well as color so active/inactive/not specified is not communicated by color alone.
 
 ## 6. Security
 - Do not read or store JWTs in JavaScript.

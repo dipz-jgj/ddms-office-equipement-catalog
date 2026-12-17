@@ -61,9 +61,9 @@ The limiter store is selected with `CACHE_LIMITER` and defaults to `redis`. For 
 - Use Form Request classes.
 - Trim leading/trailing whitespace for code and name.
 - Normalize equipment code consistently (document case handling).
-- Validate `code`, `name`, `category_id`, and `status` as required.
+- Validate `code`, `name`, and `category_id` as required. Validate `status` as an optional boolean.
 - Validate category existence.
-- Validate status against `active` and `inactive`.
+- Interpret status as `true` (active), `false` (inactive), or `null` (not specified).
 - Validate unique code on create.
 - On update, ignore the current equipment ID in the unique rule.
 - Enforce unique constraint in MariaDB as well.

@@ -68,11 +68,14 @@ const createEquipmentCard = (equipment, isAdmin, onDelete) => {
     item.className = 'equipment-card';
 
     const details = document.createElement('dl');
+    const statusText = equipment.status === true
+        ? 'Active'
+        : equipment.status === false ? 'Inactive' : 'Not specified';
     const fields = [
         ['Code', equipment.code],
         ['Name', equipment.name],
         ['Category', equipment.category?.name ?? 'Uncategorized'],
-        ['Status', equipment.status],
+        ['Status', statusText],
     ];
 
     fields.forEach(([label, value]) => {
@@ -82,7 +85,9 @@ const createEquipmentCard = (equipment, isAdmin, onDelete) => {
         term.textContent = label;
         description.textContent = value;
         if (label === 'Status') {
-            description.className = value === 'active' ? 'status status-active' : 'status status-inactive';
+            description.className = equipment.status === true
+                ? 'status status-active'
+                : equipment.status === false ? 'status status-inactive' : 'status status-unspecified';
         }
         group.append(term, description);
         details.append(group);

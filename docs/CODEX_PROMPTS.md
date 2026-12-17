@@ -30,7 +30,7 @@ Implement authentication according to docs/SECURITY.md and docs/API_SPECIFICATIO
 
 ## Prompt 5 — Equipment backend
 ```text
-Implement equipment CRUD according to PRD, DATABASE, ARCHITECTURE, and SECURITY docs. Use Eloquent, Form Requests, policies/middleware, database constraints, and transactions where appropriate. Required fields: code, name, category, status. Status must be active or inactive. Duplicate code must be rejected. On update, the unique validation rule must ignore the current equipment record so saving without changing its code succeeds. Viewer must receive 403 for all backend write routes. Add automated tests. Do not add out-of-scope features.
+Implement equipment CRUD according to PRD, DATABASE, ARCHITECTURE, and SECURITY docs. Use Eloquent, Form Requests, policies/middleware, database constraints, and transactions where appropriate. Required fields: code, name, and category. Status is an optional nullable boolean (`true` active, `false` inactive). Duplicate code must be rejected. On update, the unique validation rule must ignore the current equipment record so saving without changing its code succeeds. Viewer must receive 403 for all backend write routes. Add automated tests. Do not add out-of-scope features.
 ```
 
 ## Prompt 6 — Authenticated JSON API

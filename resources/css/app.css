@@ -43,6 +43,7 @@ h2 { margin-bottom: 6px; font-size: 1.18rem; }
 .status { display: inline-block; border-radius: 999px; padding: 3px 9px; font-size: .82rem; text-transform: capitalize; }
 .status-active { color: #17613b; background: #e3f5eb; }
 .status-inactive { color: #62521b; background: #fff3cc; }
+.status-unspecified { color: #4b5563; background: #edf0f4; }
 .state-message { padding: 26px 12px; color: #596980; text-align: center; }
 .state-error, .feedback { color: #a42b2b; }
 .state-success, .feedback-success { color: #17613b; }

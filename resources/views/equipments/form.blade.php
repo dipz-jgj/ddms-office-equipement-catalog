@@ -3,7 +3,7 @@
         <a class="back-link" href="{{ route('equipments.index') }}">← Back to equipment</a>
         <p class="eyebrow">OFFICE EQUIPMENT CATALOG</p>
         <h1 id="page-title">{{ $equipment ? 'Edit equipment' : 'Add equipment' }}</h1>
-        <p class="muted">All fields are required.</p>
+        <p class="muted">Fields marked with * are required.</p>
 
         <form id="equipment-form" class="form-stack" data-equipment-id="{{ $equipment?->id ?? '' }}" novalidate>
             <label for="code">Equipment code <span aria-hidden="true">*</span></label>
@@ -27,11 +27,11 @@
             </select>
             <p id="category_id-error" class="field-error" role="alert" hidden></p>
 
-            <label for="status">Status <span aria-hidden="true">*</span></label>
-            <select id="status" name="status" required aria-describedby="status-error">
-                <option value="">Choose a status</option>
-                <option value="active" @selected(($equipment?->status ?? '') === 'active')>Active</option>
-                <option value="inactive" @selected(($equipment?->status ?? '') === 'inactive')>Inactive</option>
+            <label for="status">Status (optional)</label>
+            <select id="status" name="status" aria-describedby="status-error">
+                <option value="" @selected($equipment?->status === null)>Not specified</option>
+                <option value="1" @selected($equipment?->status === true)>Active</option>
+                <option value="0" @selected($equipment?->status === false)>Inactive</option>
             </select>
             <p id="status-error" class="field-error" role="alert" hidden></p>
 

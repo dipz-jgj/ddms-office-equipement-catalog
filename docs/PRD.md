@@ -29,7 +29,7 @@ Each equipment record contains:
 - `code`: required and unique
 - `name`: required
 - `category_id`: required and references a seeded category
-- `status`: required; `active` or `inactive`
+- `status`: optional boolean; `true` means active, `false` means inactive, and `null` means not specified
 - timestamps
 
 The category list is provided through database seeders. Category management UI is out of scope.

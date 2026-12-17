@@ -54,7 +54,7 @@ Suggested response:
       "id": 1,
       "code": "EQ-001",
       "name": "Office Chair",
-      "status": "active",
+      "status": true,
       "category": {
         "id": 1,
         "name": "Furniture"

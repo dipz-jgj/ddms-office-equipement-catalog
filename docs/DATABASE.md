@@ -42,7 +42,7 @@ Categories are provisioned by seeder. No category management UI is required. Ini
 | code | String, required, unique |
 | name | String, required |
 | category_id | Foreign key to categories.id, required |
-| status | String/enum-compatible value: `active` or `inactive`, required |
+| status | Nullable boolean: `true` active, `false` inactive, `null` not specified |
 | timestamps | Laravel timestamps |
 
 Recommended indexes:

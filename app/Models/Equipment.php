@@ -11,6 +11,13 @@ class Equipment extends Model
 {
     protected $table = 'equipments';
 
+    protected function casts(): array
+    {
+        return [
+            'status' => 'boolean',
+        ];
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

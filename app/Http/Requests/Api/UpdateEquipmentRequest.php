@@ -31,7 +31,7 @@ class UpdateEquipmentRequest extends FormRequest
             'code' => ['required', 'string', 'max:255', Rule::unique('equipments', 'code')->ignore($equipment)],
             'name' => ['required', 'string', 'max:255'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
-            'status' => ['required', 'string', Rule::in(['active', 'inactive'])],
+            'status' => ['nullable', 'boolean'],
         ];
     }
 }
